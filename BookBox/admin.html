@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - BookBox.cc</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="p-4 bg-gray-100">
+<div class="max-w-4xl mx-auto bg-white p-6 rounded shadow">
+  <h1 class="text-xl font-bold mb-4">Ad Settings</h1>
+  <textarea id="top" rows="2" placeholder="Top ad" class="w-full border p-2 mb-2"></textarea>
+  <textarea id="middle" rows="2" placeholder="Middle ad" class="w-full border p-2 mb-2"></textarea>
+  <textarea id="inread" rows="2" placeholder="In-read ad" class="w-full border p-2 mb-2"></textarea>
+  <textarea id="bottom" rows="2" placeholder="Bottom ad" class="w-full border p-2 mb-2"></textarea>
+  <button onclick="save()" class="px-4 py-2 bg-blue-600 text-white rounded">Save</button>
+</div>
+
+<script>
+async function save() {
+  const data = {
+    top: top.value,
+    middle: middle.value,
+    inread: inread.value,
+    bottom: bottom.value
+  };
+  await fetch("/api/ads", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  alert("Saved!");
+}
+</script>
+</body>
+</html>

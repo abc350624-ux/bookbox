@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read - BookBox.cc</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.read{background:#fff;color:#222;padding:20px;line-height:1.8;font-size:16px}
+.dark{background:#111;color:#ddd}
+.ad-inread{margin:20px 0;padding:10px;background:#f3f4f6;text-align:center;font-size:12px}
+.auto-bar{position:fixed;bottom:60px;left:0;right:0;background:white;box-shadow:0 -2px 5px #0001;padding:10px;display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body class="bg-gray-50">
+<div class="max-w-4xl mx-auto px-4 py-6 pb-32">
+  <div class="flex justify-between mb-4">
+    <button onclick="history.back()" class="px-3 py-1 bg-gray-200 rounded">← Back</button>
+    <button onclick="toggleDark()" class="px-3 py-1 bg-gray-200 rounded">Dark</button>
+  </div>
+  <h2 class="text-lg font-bold" id="title">Chapter 1</h2>
+  <div class="ad-inread" id="adInRead">Ad</div>
+  <div class="read" id="content">Loading...</div>
+  <div class="flex justify-between mt-6">
+    <button class="px-4 py-2 bg-blue-600 text-white rounded">Prev</button>
+    <button id="nextBtn" class="px-4 py-2 bg-blue-600 text-white rounded">Next</button>
+  </div>
+</div>
+
+<div class="auto-bar px-4">
+  <button id="autoBtn" class="px-3 py-1 bg-blue-600 text-white rounded">Auto Read</button>
+  <span>Speed:</span>
+  <input type="range" min="200" max="3000" step="100" value="800" id="speed">
+  <span id="speedText">0.8s</span>
+</div>
+
+<script>
+let auto = false;
+let timer;
+const content = document.getElementById("content");
+
+async function load() {
+  const id = new URLSearchParams(location.search).get("id");
+  const r = await fetch("/api/books/"+id);
+  const d = await r.json();
+  document.getElementById("title").innerText = d.chapter || "Chapter 1";
+  content.innerText = d.content || "No content";
+}
+load();
+
+function toggleDark() { content.classList.toggle("dark"); }
+
+speed.oninput = () => {
+  speedText.innerText = (speed.value/1000).toFixed(1)+"s";
+};
+
+autoBtn.onclick = () => {
+  auto = !auto;
+  autoBtn.innerText = auto ? "Stop" : "Auto";
+  if(auto) {
+    timer = setInterval(()=>{
+      window.scrollBy(0,1);
+      if(window.innerHeight + window.scrollY >= document.body.scrollHeight - 100) {
+        nextBtn.click();
+      }
+    }, speed.value);
+  } else {
+    clearInterval(timer);
+  }
+};
+
+nextBtn.onclick = () => {
+  clearInterval(timer);
+  alert("Next chapter (auto continue)");
+  setTimeout(()=>{
+    if(auto) timer = setInterval(..., speed.value);
+  }, 500);
+};
+
+fetch("/api/ads").then(r=>r.json()).then(d=>{
+  document.getElementById("adInRead").innerHTML = d.inread || "Ad";
+})
+</script>
+</body>
+</html>

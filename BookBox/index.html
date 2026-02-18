@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookBox.cc - Free Novels</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>.ad{min-height:50px;background:#f9fafb;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:12px}</style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+<div class="ad" id="adTop">Advertisement</div>
+
+<div class="sticky top-0 bg-white shadow z-50">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+    <h1 class="text-xl font-bold text-blue-600">BookBox.cc</h1>
+    <div class="flex gap-3 text-sm">
+      <a href="index.html">Home</a>
+      <a href="library.html">Library</a>
+      <a href="upload.html">Upload</a>
+      <a href="categories.html">Categories</a>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 mt-4">
+  <input type="text" placeholder="Search novel..." class="w-full px-4 py-3 rounded-lg border">
+</div>
+
+<div class="ad max-w-6xl mx-auto px-4 mt-4" id="adMiddle">Ad</div>
+
+<div class="max-w-6xl mx-auto px-4 py-6 pb-24">
+  <h2 class="text-lg font-semibold mb-4">Trending Novels</h2>
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="bookList">
+    Loading...
+  </div>
+</div>
+
+<div class="ad fixed bottom-0 w-full py-2 shadow text-xs" id="adBottom">Bottom Ad</div>
+
+<script>
+async function loadBooks() {
+  const r = await fetch("/api/books");
+  const list = await r.json();
+  const dom = document.getElementById("bookList");
+  dom.innerHTML = "";
+  list.forEach(b => {
+    dom.innerHTML += `
+    <div class="bg-white rounded shadow overflow-hidden cursor-pointer" onclick="location.href='read.html?id=${b._id}'">
+      <img src="${b.cover||'https://picsum.photos/200/300'}" class="w-full aspect-[2/3] object-cover">
+      <div class="p-2">
+        <p class="text-sm truncate">${b.title}</p>
+        <p class="text-xs text-gray-500 truncate">${b.author}</p>
+      </div>
+    </div>`;
+  });
+}
+loadBooks();
+
+fetch("/api/ads").then(r=>r.json()).then(d=>{
+  document.getElementById("adTop").innerHTML = d.top || "Ad";
+  document.getElementById("adMiddle").innerHTML = d.middle || "Ad";
+  document.getElementById("adBottom").innerHTML = d.bottom || "Ad";
+})
+</script>
+</body>
+</html>
